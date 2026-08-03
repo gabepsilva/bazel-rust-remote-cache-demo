@@ -7,6 +7,10 @@ This workshop demonstrates Bazel building Rust code with a shared remote cache o
 
 This is a remote-cache demonstration, not remote execution. Bazel actions still execute on the Dev VM.
 
+## Workshop tutorial
+
+The complete participant-facing walkthrough is in [docs/workshop.md](docs/workshop.md). It includes the exact commands to provision the guests, install the cache, run the Bazel experiments, inspect results, troubleshoot, and clean up.
+
 ## Planned flow
 
 1. Clone two disposable VMs from Proxmox template `4000`.
