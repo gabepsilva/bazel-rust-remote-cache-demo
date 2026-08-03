@@ -6,6 +6,8 @@ DEV_IP="${1:?usage: bootstrap-cache.sh DEV_IP ADMIN_IP}"
 ADMIN_IP="${2:?usage: bootstrap-cache.sh DEV_IP ADMIN_IP}"
 sudo apt-get update
 sudo apt-get install -y ca-certificates curl ufw qemu-guest-agent
+sudo rm -f /etc/machine-id
+sudo systemd-machine-id-setup
 sudo systemctl enable --now qemu-guest-agent
 sudo install -d -o ubuntu -g ubuntu /var/lib/bazel-remote
 curl -fsSL "https://github.com/buchgr/bazel-remote/releases/download/v${VERSION}/bazel-remote-${VERSION}-linux-amd64" -o /tmp/bazel-remote

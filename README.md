@@ -11,6 +11,8 @@ This is a remote-cache demonstration, not remote execution. Bazel actions still 
 
 The complete participant-facing walkthrough is in [docs/workshop.md](docs/workshop.md). It includes the exact commands to provision the guests, install the cache, run the Bazel experiments, inspect results, troubleshoot, and clean up.
 
+The underlying concepts are explained in [docs/theory.md](docs/theory.md).
+
 ## Planned flow
 
 1. Clone two disposable VMs from Proxmox template `4000`.

@@ -16,7 +16,11 @@ This separation makes the central idea visible: remote caching changes where art
 
 The workshop records a cold build, a warm build, a selective source change, and a rebuild after deleting local outputs.
 
-The first cold build passed one Rust test with 130 Bazel actions. After clearing local outputs while retaining the cache, the repeat build passed with 7 remote action-cache hits and a cached test result. The project is deliberately small, so these numbers demonstrate the mechanism without pretending that a tiny example predicts production savings.
+The finalized run passed one Rust test with 130 Bazel actions. The fresh cold build took 14.79 seconds. After clearing local outputs while retaining the cache, the repeat build took 10.47 seconds, reported 7 remote action-cache hits, and used a cached test result. Changing the Rust library and its explicit test dependency took 9.99 seconds, rebuilt the dependent test binary, retained 3 remote cache hits, and printed the new `v2` message.
+
+When the cache service was stopped, Bazel reported `Remote Cache: Connection refused` and completed the test locally. That is an important operational property: a cache is an acceleration service, not necessarily a build availability dependency.
+
+The project is deliberately small, so these numbers demonstrate the mechanism without pretending that a tiny example predicts production savings.
 
 ## Tradeoffs and next steps
 

@@ -21,7 +21,7 @@ The workshop uses two disposable VMs cloned from Proxmox template `4000`:
 | Dev | 120 | 4 vCPU, 8 GiB RAM |
 | Cache | 121 | 2 vCPU, 4 GiB RAM |
 
-The IDs are checked again by the creation script. If either ID or name is occupied, the script stops without changing anything.
+The IDs and lab addresses are checked again by the creation script. If either ID, name, or address is occupied, the script stops without changing anything.
 
 ## 1. Prepare your workstation
 
@@ -47,7 +47,11 @@ The script runs on `chrysler` and is deliberately limited to VM IDs `120` and `1
 ssh chrysler 'bash -s' < scripts/create-vms.sh
 ```
 
-The script clones only template `4000`, uses `fast-safe-zvol`, configures the two new guests, starts them, and writes `/root/bazel-demo-vms.env` on the Proxmox host.
+The script clones only template `4000`, uses `fast-safe-zvol`, assigns Dev `10.10.0.191` and Cache `10.10.0.198`, configures the two new guests, starts them, and writes `/root/bazel-demo-vms.env` on the Proxmox host. Override the addresses safely if needed:
+
+```bash
+ssh chrysler 'DEV_IP=10.10.0.191 CACHE_IP=10.10.0.198 bash -s' < scripts/create-vms.sh
+```
 
 Do not edit the Proxmox bridge, storage, template, or any existing VM for this workshop.
 
@@ -62,7 +66,7 @@ ssh chrysler 'for id in 120 121; do
 done'
 ```
 
-Set the addresses returned for the `eth0` interfaces. The live run used:
+The creation script configures static addresses, so the returned addresses should be:
 
 ```bash
 export DEV_IP=10.10.0.191
@@ -76,7 +80,7 @@ ssh ubuntu@"$DEV_IP" hostname
 ssh ubuntu@"$CACHE_IP" hostname
 ```
 
-If the guest agent is not ready, wait a few seconds and retry. The bootstrap scripts install and start the agent.
+If the guest agent is not ready, wait a few seconds and retry. The bootstrap scripts install and start the agent. The bootstrap scripts also regenerate the machine ID because the source cloud image may contain a duplicate identity.
 
 ## 4. Install the remote cache
 
@@ -160,10 +164,10 @@ The exact count varies with Bazel version and toolchain setup. The important evi
 
 ## 9. Demonstrate selective invalidation
 
-Change the library message and its test expectation on the Dev VM:
+Change the library message and its explicit test expectation on the Dev VM:
 
 ```bash
-ssh ubuntu@"$DEV_IP" 'cd ~/bazel-demo && sed -i "s/remote-cache workshop/remote-cache workshop v2/g" src/lib.rs'
+ssh ubuntu@"$DEV_IP" 'cd ~/bazel-demo && sed -i "s/remote-cache workshop/remote-cache workshop v2/g" src/lib.rs src/test.rs'
 ```
 
 Run the build again:
@@ -173,6 +177,28 @@ ssh ubuntu@"$DEV_IP" 'cd ~/bazel-demo && bazel test //src:all --show_timestamps'
 ```
 
 The library action must rebuild because its source changed. Unchanged toolchain and dependency actions can still be reused. This is the central Bazel lesson: cache keys describe action inputs, so a source change does not invalidate unrelated work.
+
+## 9a. What the run looked like
+
+The clean run on 2026-08-03 produced these key lines:
+
+```text
+INFO: 130 processes: 124 internal, 7 processwrapper-sandbox.
+//src:greeting_test PASSED in 0.0s
+WALL_SECONDS=14.79
+
+INFO: 130 processes: 7 remote cache hit, 124 internal.
+//src:greeting_test (cached) PASSED in 0.0s
+WALL_SECONDS=10.47
+
+[125 / 129] Compiling Rust bin greeting_test (1 file); 0s remote-cache
+INFO: 130 processes: 3 remote cache hit, 124 internal, 4 processwrapper-sandbox.
+//src:greeting_test PASSED in 0.0s
+WALL_SECONDS=9.99
+Hello, remote cache from the Bazel remote-cache workshop v2
+```
+
+The cold build is slower because Bazel downloads and prepares the pinned Rust toolchain. The warm build is faster because action results are fetched from `bazel-remote`. The source-change run recompiles the dependent Rust test while reusing unrelated actions.
 
 ## 10. Inspect cache health and firewall behavior
 
@@ -214,4 +240,3 @@ ssh chrysler 'bash -s /root/bazel-demo-vms.env' < scripts/destroy-vms.sh
 ```
 
 The cleanup script verifies the manifest, VM IDs, and expected names before destroying anything. It must not be changed to accept arbitrary IDs.
-

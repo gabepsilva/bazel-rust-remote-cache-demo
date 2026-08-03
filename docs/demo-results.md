@@ -14,9 +14,11 @@ Date: 2026-08-03
 
 ## Observations
 
-- Cold build: one Rust test passed; 130 total Bazel actions; 11.74 seconds wall time.
-- Warm build after clearing local outputs: one test passed from the remote cache; 7 remote action-cache hits; 10.19 seconds wall time.
-- Source-change build: the Rust library action rebuilt while 1 remote action-cache hit remained; one test passed.
+- Fresh cold build: one Rust test passed; 130 total Bazel actions; 14.79 seconds wall time.
+- Warm build after clearing local outputs: one test passed from the remote cache; 7 remote action-cache hits; 10.47 seconds wall time.
+- Source-change build: the explicit Rust test binary rebuilt, 3 remote action-cache hits remained, one test passed, and the binary printed the new `v2` message; 9.99 seconds wall time.
+- Cache outage build: Bazel warned `Remote Cache: Connection refused`, then completed locally with the test passing in 11.20 seconds.
 
 The example is intentionally small. Bazel analysis, toolchain preparation, and repository setup dominate wall-clock time, so the workshop uses action-cache counts as the primary proof rather than presenting these timings as a production benchmark.
 
+The clean recreation also exposed that template `4000` can carry a duplicate machine ID and that DHCP can assign both clones the same client identity. The provisioning/bootstrap scripts now use checked lab IPs and regenerate each guest machine ID.

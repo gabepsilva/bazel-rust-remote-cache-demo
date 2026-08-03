@@ -15,5 +15,7 @@ rust_binary(
 
 rust_test(
     name = "greeting_test",
-    crate = ":greeting",
+    srcs = ["test.rs"],
+    crate_name = "greeting_test",
+    deps = [":greeting"],
 )
