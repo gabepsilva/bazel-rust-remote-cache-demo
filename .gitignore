@@ -1,0 +1,7 @@
+.demo-vms.env
+.demo-vms.json
+bazelisk
+bazel-bin
+bazel-out
+bazel-testlogs
+target/

@@ -1,0 +1,19 @@
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+
+rust_library(
+    name = "greeting",
+    srcs = ["lib.rs"],
+    crate_name = "greeting",
+)
+
+rust_binary(
+    name = "hello",
+    srcs = ["main.rs"],
+    crate_name = "hello",
+    deps = [":greeting"],
+)
+
+rust_test(
+    name = "greeting_test",
+    crate = ":greeting",
+)

@@ -1,0 +1,5 @@
+# Replace CACHE_IP with the address discovered for bazel-demo-cache.
+build --remote_cache=http://CACHE_IP:8080
+build --remote_upload_local_results=true
+build --remote_download_outputs=toplevel
+
