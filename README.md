@@ -29,7 +29,7 @@ See [the live results](docs/demo-results.md) and [the companion blog post](docs/
 
 Provisioning is limited to VM IDs `120` and `121`, after a live collision check. It must not modify template `4000`, existing guests, bridges, storage definitions, or other Proxmox configuration.
 
-The current live run uses Dev `10.10.0.191` and Cache `10.10.0.198`; the scripts accept the cache address instead of assuming it.
+The current live run uses Dev `10.10.0.191` and Cache `10.10.0.198`. The tutorial uses explicit manual commands and does not depend on provisioning scripts.
 
 ## Current live result
 
